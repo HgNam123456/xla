@@ -168,7 +168,7 @@ class QRPipeline:
 
         all_dets = _add_support_counts(all_dets)
 
-        merged = nms_quads(all_dets, iou_thr=0.28, center_thr=22.0)
+        merged = nms_quads(all_dets, iou_thr=0.22, center_thr=24.0)
 
         final_dets = []
         for m in merged:
@@ -177,7 +177,7 @@ class QRPipeline:
             if polygon_area(m['quad']) >= 110 and (support >= 2 or has_content):
                 final_dets.append({'quad': m['quad'], 'content': m.get('content', '')})
 
-        final_dets = final_dets[:16]
+        final_dets = final_dets[:12]
 
         if self.debug_dir is not None and final_dets:
             vis = draw_quads(img, final_dets)

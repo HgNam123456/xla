@@ -93,7 +93,10 @@ def _detect_and_decode_multi(detector, image):
 
 
 def _detect_multi(detector, image):
-    result = detector.detectMulti(image)
+    try:
+        result = detector.detectMulti(image)
+    except cv2.error:
+        return np.empty((0, 4, 2), dtype=np.float32)
     if not isinstance(result, tuple) or len(result) < 2:
         return np.empty((0, 4, 2), dtype=np.float32)
     ok, points = result[0], result[1]
@@ -128,7 +131,9 @@ class QRPipeline:
             31,
             3,
         )
-        return [base_color, gray, clahe, blur, thr]
+        otsu = cv2.threshold(clahe, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+        thr_inv = cv2.bitwise_not(thr)
+        return [base_color, gray, clahe, blur, thr, otsu, thr_inv]
 
     def process_image(self, image_path, image_id):
         img = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
